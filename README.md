@@ -29,7 +29,7 @@ Preview binds only to the loopback address. It defaults to port 4173 and accepts
 - `src/lib/particles.ts` draws short trails and click or tap bursts. `src/lib/tweens.ts` handles hover tracking and scroll entrances. The atmospheric orbit, tilt, light sweeps and return easing are in `src/motion.css`. The hero sky sleeps behind the sticky header, and the pointer canvas stops after the trail fades.
 - `portfolio-assets/art/` contains the pilot, game covers from the public Tumaogames catalog and optimized previews of existing portfolio images. The Bobzelo thumbnail crops the legacy wordmark. Keep the original `images/` files for the full gallery. Font licenses are in `portfolio-assets/`.
 - `src/confetti-flip.html` and `src/pigorcbusters.html` contain the offline privacy policy text. Keep both published URLs stable.
-- `tools/render.tsx` defines the metadata and static HTML. The print action on the home page produces a single-page profile with six direct game links. It leaves the original PDF intact.
+- `tools/render.tsx` defines the metadata and static HTML. The print action and downloadable CV share one two-page profile with six direct game links and confirmed employment history. Rebuild the downloadable CV from the current locally generated site with `node tools/generate-cv.mjs <candidate.pdf>`; inspect the candidate before replacing the download.
 
 ## Build and verification
 

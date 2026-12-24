@@ -2,6 +2,10 @@
   display: none;
 }
 @media print {
+  :root {
+    color-scheme: light !important;
+    background: white !important;
+  }
   @page {
     margin: 14mm;
   }
@@ -20,12 +24,19 @@
   body[data-page="index"] .print-profile {
     display: block;
   }
+  .paper-continued {
+    break-before: page;
+    page-break-before: always;
+  }
   .print-profile h1 {
     font-family: Space, Arial, sans-serif;
     font-size: 28pt;
     letter-spacing: -0.04em;
     margin-bottom: 5pt;
     text-transform: none;
+  }
+  .paper-continued h1 {
+    font-size: 22pt;
   }
   .print-profile h2 {
     font-family: Space, Arial, sans-serif;
@@ -52,15 +63,28 @@
     column-gap: 18pt;
     row-gap: 5pt;
   }
+  .paper-games > div {
+    break-inside: avoid;
+  }
   .paper-games p {
     font-size: 9.5pt;
   }
   .paper-job {
     display: grid;
-    grid-template-columns: 26% 44% 1fr;
+    grid-template-columns: 27% 39% 1fr;
     column-gap: 5pt;
-    font-size: 9.5pt;
-    padding-block: 3pt;
+    font-size: 10pt;
+    padding-block: 6pt;
+    border-bottom: 0.5pt solid #d8e3e6;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .paper-job p {
+    grid-column: 1 / -1;
+    margin-bottom: 0;
+  }
+  .paper-continued .paper-job {
+    padding-block: 8pt;
   }
   .print-profile .paper-foot {
     margin-top: 15pt;

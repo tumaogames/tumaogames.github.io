@@ -45,7 +45,7 @@ async function create(options = {}) {
 // Public-facing portfolio copy describes contributions and outcomes, not the game stack.
 const productStack = /(?:\bC#(?!\w)|\b(?:Unity|WebGL|Phaser|HTML5|TypeScript|React|Next\.js|Supabase|Colyseus|Docker|Redis|PostgreSQL|Xsolla|Cloudflare|Hostinger)\b)/i
 async function checkProductLanguage(p) {
-  for (const selector of [".hero .summary", ".platform", ".about-copy", ".print-profile"]) {
+  for (const selector of [".hero .summary", ".platform", ".about-copy", ".paper-summary", ".paper-current"]) {
     for (const element of await p.locator(selector).all())
       assert.doesNotMatch(await element.textContent(), productStack, "Product stack disclosed in " + selector)
   }
@@ -205,16 +205,23 @@ try {
       .then((s) => s.trim()),
   )
   assert.match(await p.locator(".address").getAttribute("href"), /^mailto:/)
+  const experience = p.locator("#resume-section")
+  assert.ok(await experience.getByText("SWW", { exact: true }).count())
+  assert.match(await experience.textContent(), /Jan 2026 . Present/)
+  assert.match(await p.locator(".paper-current").textContent(), /Developing digital card-game experiences and player-facing gameplay features/)
+  const printed = await p.locator(".print-profile").textContent()
+  for (const expected of ["xCorgi", "Spring Valley Tech.", "Reivos", "Freelancer.com", "Sampaguita Garden Resorts", "Bachelor of Science in Architecture"])
+    assert.ok(printed.includes(expected), "CV history missing " + expected)
   for (const format of ["A4", "Letter"]) {
     const pdf = await p.pdf({ format })
     assert.equal(
       (pdf.toString("latin1").match(/\/Type\s*\/Page\b/g) || []).length,
-      1,
-      format + " handout",
+      2,
+      format + " CV",
     )
     for (const href of links) assert.ok(pdf.includes(href), "Missing printed link " + href)
   }
-  console.log("A4 and Letter profiles are one page, with all six links")
+  console.log("A4 and Letter CVs are two pages, with all six links and complete confirmed experience")
   console.log(
     "Themes, motion, PDF, game links, filter counts, notes, Escape, focus, experience and contact passed",
   )

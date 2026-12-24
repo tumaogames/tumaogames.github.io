@@ -83,7 +83,13 @@ export const history = [
     "Current",
     "Independent Game & Web Developer",
     "Tumaogames",
-    "I develop six browser games and run the platform that connects them. My work covers gameplay, real-time multiplayer experiences, account journeys and game discovery.",
+    "I develop six original browser games and the shared player platform connecting them. My work spans gameplay systems, real-time multiplayer experiences, 3D worlds and characters, responsive web interfaces, and player journeys.",
+  ],
+  [
+    "Jan 2026 – Present",
+    "Game Developer",
+    "SWW",
+    "Developing digital card-game experiences and player-facing gameplay features.",
   ],
   [
     "Apr – Oct 2025",
@@ -122,6 +128,22 @@ export const history = [
     "Led a Unity team and improved development workflows and code quality.",
   ],
 ]
+
+// Exact original CV dates and role labels; the main timeline remains curated.
+export const cvPreviousHistory = [
+  ["Apr 29 – Oct 13, 2025", "Mid Game Developer", "HPL Game Design Corporation"],
+  ["Nov 22, 2023 – Sep 30, 2024", "Senior Game Developer", "POGO"],
+  ["Sep 8, 2022 – Apr 12, 2023", "Game Development Instructor", "ICARMO"],
+  ["May 1 – Aug 31, 2022", "Web Developer", "Playasia"],
+  ["Mar 22 – Apr 5, 2022", "Web Developer", "Ntek Solutions"],
+  ["Dec 20, 2021 – Mar 5, 2022", "Unity Developer", "xCorgi"],
+  ["Aug 1 – Nov 30, 2021", "Unity Lead Developer", "Fantom"],
+  ["Jun 9 – Jul 9, 2021", "Unity Developer", "Spring Valley Tech."],
+  ["Jan 2019 – 2020", "Game Developer", "Reivos"],
+  ["Feb 2013 – 2019", "Web / Game Developer & 3D Modeler", "Freelancer.com"],
+  ["Feb 2011 – 2012", "Computer Graphic Artist", "Sampaguita Garden Resorts"],
+] as const
+export const cvCredential = "https://www.credly.com/badges/31a5fc25-bd0c-461e-bd51-7b2b79f47ac6/linked_in_profile"
 
 export type Work = { title: string; group: string; image: string; full: string; href?: string }
 function project(id: number, title: string, group = "Games", href?: string): Work {
