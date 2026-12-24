@@ -1,0 +1,8 @@
+node_modules/
+.cache/
+.vite/
+test-results/
+.DS_Store
+*.log
+# Superseded unused portrait variant: retain locally; publish original selected photo only.
+portfolio-assets/art/portrait.webp

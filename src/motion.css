@@ -1,0 +1,181 @@
+/* All effects are decorative. The OS pointer stays visible, including over text and dialogs. */
+.pointer-fx {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
+}
+html:not([data-paused="false"]) .pointer-fx {
+  display: none;
+}
+@media print {
+  .pointer-fx {
+    display: none;
+  }
+}
+.motion-switch[data-slot] {
+  width: 40px;
+  height: 40px;
+}
+.bar .motion-switch[data-slot] {
+  border-radius: 50%;
+  border: 1px solid var(--line);
+}
+@media (max-width: 410px) {
+  .bar .motion-switch[data-slot] {
+    width: 34px;
+    height: 34px;
+  }
+  body[data-page="play"] .bar .talk[data-slot] {
+    padding-inline: 8px;
+    gap: 5px;
+    font-size: 12px;
+  }
+}
+/* A wide, decorative orbit follows the composition without crossing the pilot's face. */
+.scene-orbit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  color: var(--a);
+  opacity: 0.87;
+  mix-blend-mode: screen;
+  mask-image: linear-gradient(0deg, transparent, black 22%, black 92%, transparent);
+}
+.orbit {
+  opacity: 0.42;
+  mask-image: linear-gradient(90deg, black, transparent);
+}
+.bearing {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+html[data-paused="false"] .bearing {
+  animation: orbit 18s linear infinite;
+}
+html[data-paused="false"] .orbit .bearing {
+  animation-duration: 66s;
+}
+html[data-paused="false"] .bearing.reverse {
+  animation-direction: reverse;
+  animation-duration: 36s;
+}
+@keyframes orbit {
+  to {
+    rotate: 1turn;
+  }
+}
+.instrument {
+  translate: calc(var(--dx, 0px) * -0.48) calc(var(--dy, 0px) * -0.5);
+}
+.hero .scenery:before {
+  translate: calc(var(--dx, 0px) * -0.9) calc(var(--dy, 0px) * -0.9);
+  inset: -16px;
+}
+html[data-paused="false"] .hero h1 {
+  transition: text-shadow 0.35s;
+}
+html[data-paused="false"] .hero h1:hover {
+  text-shadow: 0 0 39px color-mix(in srgb, var(--a) 26%, transparent);
+}
+html[data-paused="false"] .third i {
+  transition:
+    translate 0.48s cubic-bezier(0.15, 0.94, 0.23, 1.5),
+    box-shadow 0.4s;
+}
+html[data-paused="false"] .hero h1:hover .third i {
+  translate: 0 -8%;
+  box-shadow: 0 0 27px color-mix(in srgb, var(--a) 55%, transparent);
+}
+html[data-paused="false"] .hero h1:hover .third i:nth-child(2) {
+  translate: 0 6%;
+  transition-delay: 0.045s;
+}
+html[data-paused="false"] .hero h1:hover .third i:nth-child(3) {
+  translate: 0 -14%;
+  transition-delay: 0.09s;
+}
+html[data-paused="false"] :is(.tile, .piece, .platform) {
+  transition:
+    transform 0.48s cubic-bezier(0.16, 0.9, 0.24, 1.18),
+    border-color 0.32s,
+    box-shadow 0.35s;
+}
+html[data-paused="false"] :is(.tile, .piece, .platform)[data-hover] {
+  transform: perspective(1050px) translateY(-5px) rotateX(var(--pitch)) rotateY(var(--yaw));
+  transition-duration: 0.23s, 0.32s, 0.35s;
+}
+html[data-paused="false"] :is(.tile, .platform)[data-hover] {
+  box-shadow:
+    0 14px 38px #0007,
+    0 0 28px color-mix(in srgb, var(--a) 12%, transparent);
+  border-color: color-mix(in srgb, var(--a) 65%, var(--line));
+}
+html[data-paused="false"] .platform[data-hover] {
+  transform: perspective(1700px) rotateX(var(--pitch)) rotateY(var(--yaw));
+}
+html[data-paused="false"] :is(.tile, .piece)[data-hover]:active {
+  transform: scale(0.98);
+  transition-duration: 0.1s;
+}
+html[data-paused="false"] :is(.mark, .cta, .talk, .link, .desktop-nav a, .network) {
+  translate: var(--mx, 0px) var(--my, 0px);
+  transition:
+    translate 0.35s cubic-bezier(0.22, 0.92, 0.29, 1.32),
+    color 0.25s,
+    transform 0.22s,
+    background 0.22s,
+    box-shadow 0.22s,
+    border-color 0.22s;
+}
+html[data-paused="false"] :is(.cta, .talk) {
+  position: relative;
+  overflow: hidden;
+}
+html[data-paused="false"] :is(.cta, .talk):after {
+  content: "";
+  position: absolute;
+  inset: -25% -15%;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 35%,
+    #ffffff4f 48%,
+    #ffffff73 49%,
+    transparent 62%
+  );
+  transform: translateX(-90%);
+}
+html[data-paused="false"] :is(.cta, .talk):is(:hover, :focus-visible):after {
+  animation: glint 0.74s cubic-bezier(0.18, 0.8, 0.33, 1);
+}
+@keyframes glint {
+  to {
+    transform: translateX(90%);
+  }
+}
+html[data-paused="false"] .job-row {
+  transition: translate 0.4s cubic-bezier(0.19, 0.95, 0.25, 1);
+}
+html[data-paused="false"] [data-slot="accordion-trigger"]:hover .job-row {
+  translate: 6px 0;
+}
+html[data-paused="false"] .section-heading h2:before {
+  transition:
+    translate 0.26s,
+    filter 0.26s;
+}
+html[data-paused="false"] .section-heading h2:hover:before {
+  translate: -4px 0;
+  filter: drop-shadow(0 0 8px var(--a));
+}
+
+.hero[data-in-view="false"] .bearing,
+.hero[data-in-view="false"] .status i:after {
+  animation-play-state: paused !important;
+}

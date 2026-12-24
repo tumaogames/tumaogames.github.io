@@ -1,0 +1,69 @@
+.print-profile {
+  display: none;
+}
+@media print {
+  @page {
+    margin: 14mm;
+  }
+  body[data-page="index"] {
+    background: white;
+    color: #131e27;
+    font:
+      10pt/1.35 Arial,
+      sans-serif;
+    color-scheme: light;
+  }
+  body[data-page="index"] #home > *:not(.print-profile),
+  body[data-page="index"] > :not(#root) {
+    display: none !important;
+  }
+  body[data-page="index"] .print-profile {
+    display: block;
+  }
+  .print-profile h1 {
+    font-family: Space, Arial, sans-serif;
+    font-size: 28pt;
+    letter-spacing: -0.04em;
+    margin-bottom: 5pt;
+    text-transform: none;
+  }
+  .print-profile h2 {
+    font-family: Space, Arial, sans-serif;
+    color: #173d45;
+    font-size: 13pt;
+    letter-spacing: 0;
+    margin: 13pt 0 5pt;
+    border-top: 1pt solid #709499;
+    padding-top: 8pt;
+    text-transform: none;
+  }
+  .print-profile a {
+    color: #005764;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    font-weight: bold;
+  }
+  .print-profile p {
+    margin: 4pt 0;
+  }
+  .paper-games {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 18pt;
+    row-gap: 5pt;
+  }
+  .paper-games p {
+    font-size: 9.5pt;
+  }
+  .paper-job {
+    display: grid;
+    grid-template-columns: 26% 44% 1fr;
+    column-gap: 5pt;
+    font-size: 9.5pt;
+    padding-block: 3pt;
+  }
+  .print-profile .paper-foot {
+    margin-top: 15pt;
+    font-size: 9pt;
+  }
+}
