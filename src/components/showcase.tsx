@@ -25,15 +25,16 @@ import { art, studio, games, work, type Game, type Work } from "@/data"
 
 const outside = { target: "_blank", rel: "noopener noreferrer" }
 
-function Cover({ game }: { game: Game }) {
+function Cover({ game, frame = true }: { game: Game; frame?: boolean }) {
   return (
     <div className={"cover " + game.slug}>
-      <Assembly />
+      {frame && <Assembly />}
       <img src={art(game.slug)} alt="" loading="lazy" width="1024" height="576" />
     </div>
   )
 }
 function GameCard({ game }: { game: Game }) {
+  const triggerRef = useRef<HTMLButtonElement | null>(null)
   const href = studio + "/games/" + game.slug
   return (
     <Card className="game tile">
@@ -66,14 +67,26 @@ function GameCard({ game }: { game: Game }) {
           <div className="card-foot">
             <span>{game.genre}</span>
             <DialogTrigger asChild>
-              <Button variant="ghost" size="sm" aria-label={"Project notes for " + game.title}>
+              <Button
+                ref={triggerRef}
+                variant="ghost"
+                size="sm"
+                className="notes-trigger"
+                aria-label={"Project notes for " + game.title}
+              >
                 Project notes <Plus />
               </Button>
             </DialogTrigger>
           </div>
         </CardContent>
-        <DialogContent className="notes">
-          <Cover game={game} />
+        <DialogContent
+          className="notes"
+          onCloseAutoFocus={(e) => {
+            e.preventDefault()
+            triggerRef.current?.focus()
+          }}
+        >
+          <Cover game={game} frame={false} />
           <div className="notes-content">
             <span className="mono">
               {game.genre} / {game.multi ? "Multiplayer" : "Single-player"}
@@ -81,6 +94,11 @@ function GameCard({ game }: { game: Game }) {
             <DialogTitle>{game.title}</DialogTitle>
             <h3>{game.focus}</h3>
             <DialogDescription>{game.notes}</DialogDescription>
+            <ul className="notes-highlights">
+              {game.highlights.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
             <div className="chips">
               {game.capabilities.map((capability) => (
                 <Badge variant="secondary" key={capability}>
@@ -88,12 +106,14 @@ function GameCard({ game }: { game: Game }) {
                 </Badge>
               ))}
             </div>
-            <Button asChild className="cta">
-              <a {...outside} href={href}>
-                View game <ArrowUpRight />
-              </a>
-            </Button>
-            <small>Free account required to play.</small>
+            <div className="notes-foot">
+              <Button asChild className="cta">
+                <a {...outside} href={href}>
+                  View game <ArrowUpRight />
+                </a>
+              </Button>
+              <small>Free account required to play.</small>
+            </div>
           </div>
         </DialogContent>
       </Dialog>
@@ -104,6 +124,11 @@ function GameCard({ game }: { game: Game }) {
 export function Games() {
   const [filter, setFilter] = useState("All")
   const list = games.filter((g) => filter === "All" || g.multi === (filter === "Multiplayer"))
+  const counts: Record<string, number> = {
+    All: games.length,
+    Multiplayer: games.filter((g) => g.multi).length,
+    "Single-player": games.filter((g) => !g.multi).length,
+  }
   return (
     <section className="wrap block-section games" id="games" aria-labelledby="games-title">
       <span id="projects-section" className="anchor" />
@@ -118,7 +143,7 @@ export function Games() {
           spacing={1}
         >
           {["All", "Multiplayer", "Single-player"].map((f) => (
-            <ToggleGroupItem value={f} key={f}>
+            <ToggleGroupItem value={f} key={f} data-count={counts[f]}>
               {f}
             </ToggleGroupItem>
           ))}
@@ -148,11 +173,16 @@ function Collection({ items }: { items: Work[] }) {
   const move = (delta: number) => setIndex((i) => (i + delta + items.length) % items.length)
   return (
     <Dialog>
-      <div className="grid12 gallery">
+      <div className={"grid12 gallery" + (items.length === 2 ? " gallery-pair" : "")}>
         {items.map((item, i) => (
           <DialogTrigger asChild key={item.image}>
             <button
-              className={"piece " + (item.group === "3D" ? "render" : "")}
+              className={
+                "piece" +
+                (item.group === "3D" ? " render" : "") +
+                " fit-" +
+                (item.fit ?? "cover")
+              }
               onClick={(e) => {
                 trigger.current = e.currentTarget
                 setIndex(i)
@@ -188,31 +218,39 @@ function Collection({ items }: { items: Work[] }) {
             <DialogTitle>{active.title}</DialogTitle>
             <DialogDescription aria-live="polite">
               {active.group} · {index + 1} of {items.length}
+              <span className="viewer-keys" aria-hidden="true">
+                {" "}
+                · ← / →
+              </span>
             </DialogDescription>
-            {active.href && (
-              <a {...outside} className="link" href={active.href}>
-                {active.title.includes("Android") ? "View browser edition" : "View project"}{" "}
-                <ArrowUpRight />
-              </a>
-            )}
           </div>
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              size="icon-lg"
-              onClick={() => move(-1)}
-              aria-label="Previous image"
-            >
-              <ArrowLeft />
-            </Button>
-            <Button
-              variant="outline"
-              size="icon-lg"
-              onClick={() => move(1)}
-              aria-label="Next image"
-            >
-              <ArrowRight />
-            </Button>
+          <div className="viewer-controls">
+            {active.href && (
+              <Button variant="outline" size="sm" asChild className="viewer-link">
+                <a {...outside} href={active.href}>
+                  {active.title.includes("Android") ? "Browser edition" : "View project"}
+                  <ArrowUpRight />
+                </a>
+              </Button>
+            )}
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                size="icon-lg"
+                onClick={() => move(-1)}
+                aria-label="Previous image"
+              >
+                <ArrowLeft />
+              </Button>
+              <Button
+                variant="outline"
+                size="icon-lg"
+                onClick={() => move(1)}
+                aria-label="Next image"
+              >
+                <ArrowRight />
+              </Button>
+            </div>
           </div>
         </div>
       </DialogContent>
@@ -240,6 +278,20 @@ export function WorkSection() {
             I built the browser platform behind these six games. Players discover games, access their
             accounts and enjoy multiplayer experiences through a unified destination.
           </p>
+          <div className="platform-stats">
+            <div>
+              <strong>6</strong>
+              <span>Original titles</span>
+            </div>
+            <div>
+              <strong>3 + 3</strong>
+              <span>Multiplayer &amp; solo</span>
+            </div>
+            <div>
+              <strong>1 hub</strong>
+              <span>Unified player accounts</span>
+            </div>
+          </div>
           <div className="chips">
             {["Browser gaming", "Platform engineering", "Multiplayer experiences", "Account experience", "Game discovery"].map((t) => (
               <Badge key={t} variant="secondary">
@@ -251,10 +303,22 @@ export function WorkSection() {
             Games &amp; partnerships <ArrowRight />
           </a>
         </div>
-        <div className="worlds" aria-hidden="true">
-          {games.slice(3).map((g) => (
-            <img key={g.slug} src={art(g.slug)} alt="" loading="lazy" />
-          ))}
+        <div className="portal-frame" aria-hidden="true">
+          <div className="portal-bar">
+            <span className="portal-dots">
+              <i />
+              <i />
+              <i />
+            </span>
+            <span className="portal-url">tumaogames.com/games</span>
+          </div>
+          <div className="worlds">
+            {games.slice(0, 3).map((g) => (
+              <span key={g.slug} className={"world-card " + g.slug}>
+                <img src={art(g.slug)} alt="" loading="lazy" />
+              </span>
+            ))}
+          </div>
         </div>
         <Assembly />
       </article>
@@ -265,7 +329,11 @@ export function WorkSection() {
 export function Gallery() {
   return (
     <section className="wrap subpage">
-      <span className="mono">Art Zolina III / Archive</span>
+      <span className="mono breadcrumb">
+        <a href="index.html">Art Zolina III</a>
+        <span aria-hidden="true">/</span>
+        <span>Archive</span>
+      </span>
       <h1>Project gallery</h1>
       <p>
         Earlier games, websites and 3D studies. Open an image to see the original render or
@@ -274,7 +342,11 @@ export function Gallery() {
       <Tabs defaultValue="Games">
         <TabsList aria-label="Project type">
           {["Games", "Web", "3D"].map((t) => (
-            <TabsTrigger key={t} value={t}>
+            <TabsTrigger
+              key={t}
+              value={t}
+              data-count={work.filter((w) => w.group === t).length}
+            >
               {t === "3D" ? "3D renders" : t}
             </TabsTrigger>
           ))}

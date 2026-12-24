@@ -82,7 +82,14 @@ export function attachParticles(canvas: HTMLCanvasElement, color: string) {
       )
     schedule()
   }
+  function dialogOpen() {
+    return !!document.querySelector('[role="dialog"][data-state="open"]')
+  }
   function move(ev: PointerEvent) {
+    if (dialogOpen()) {
+      clear()
+      return
+    }
     if (ev.pointerType !== "mouse" && ev.pointerType !== "pen") {
       if (touch && Math.hypot(ev.clientX - touch.x, ev.clientY - touch.y) > 9) touch = null
       return
@@ -119,13 +126,15 @@ export function attachParticles(canvas: HTMLCanvasElement, color: string) {
   }
   function down(ev: PointerEvent) {
     if (ev.button !== 0 || !ev.isPrimary) return
-    if ((ev.target as Element).closest(".motion-switch")) return
+    if (dialogOpen()) return
+    const target = ev.target as Element
+    if (target.closest(".motion-switch,.menu,[data-slot=sheet-trigger],[data-slot=dialog-close],[data-slot=sheet-close]")) return
     if (ev.pointerType === "touch") touch = { x: ev.clientX, y: ev.clientY }
     else burst(ev.clientX, ev.clientY)
   }
   function release(ev: PointerEvent) {
     if (ev.pointerType === "touch" && touch && ev.isPrimary) {
-      burst(ev.clientX, ev.clientY, true)
+      if (!dialogOpen()) burst(ev.clientX, ev.clientY, true)
       touch = null
     }
   }
@@ -155,6 +164,10 @@ export function attachParticles(canvas: HTMLCanvasElement, color: string) {
   }
   function render(now: number) {
     frame = 0
+    if (dialogOpen()) {
+      clear()
+      return
+    }
     const dt = Math.max(0, Math.min(50, now - last))
     last = now
     ctx.clearRect(0, 0, width, height)
@@ -179,14 +192,14 @@ export function attachParticles(canvas: HTMLCanvasElement, color: string) {
       ringX += (x - ringX) * follow
       ringY += (y - ringY) * follow
       radius += ((hover ? 25 : 15) - radius) * (1 - Math.exp(-dt / 85))
-      ctx.globalAlpha = 0.25 * fade
-      ctx.drawImage(glow, x - 62, y - 62, 124, 124)
-      ctx.lineWidth = 1.25
-      ctx.globalAlpha = fade * (hover ? 0.92 : 0.64)
+      ctx.globalAlpha = 0.2 * fade
+      ctx.drawImage(glow, x - 56, y - 56, 112, 112)
+      ctx.lineWidth = 1.15
+      ctx.globalAlpha = fade * (hover ? 0.68 : 0.44)
       for (let i = 0; i < 4; i++)
-        arc(ringX, ringY, radius, now * 0.0018 + (i * turn) / 4, hover ? 0.87 : 0.5)
-      ctx.lineWidth = 0.8
-      ctx.globalAlpha = 0.28 * fade
+        arc(ringX, ringY, radius, now * 0.0018 + (i * turn) / 4, hover ? 0.78 : 0.45)
+      ctx.lineWidth = 0.75
+      ctx.globalAlpha = 0.2 * fade
       arc(ringX, ringY, radius - 3, 0, turn)
     }
     for (let i = waves.length - 1; i >= 0; i--) {

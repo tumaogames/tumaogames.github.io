@@ -44,10 +44,10 @@ export function attachHover() {
     if(rect.width<=0 || rect.height<=0) return
     const px=clamp((x-rect.left)/rect.width),py=clamp((y-rect.top)/rect.height)
     if(kind==="panel") {
-      const depth=el.classList.contains("platform")?2:4
+      const depth=el.classList.contains("platform")?1.6:3
       state.a.target=(1-2*py)*depth
       state.b.target=(2*px-1)*depth
-      state.lift.target=el.classList.contains("platform")?0:-4
+      state.lift.target=el.classList.contains("platform")?0:-3
       el.style.setProperty("--x",px*100+"%")
       el.style.setProperty("--y",py*100+"%")
     } else {

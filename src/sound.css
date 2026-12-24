@@ -1,37 +1,54 @@
 /* An independent, opt-in sound control. No decorative audio-only affordances. */
 .sound-switch[data-slot] {
+  width: 44px;
   min-width: 44px;
   height: 44px;
-  gap: 7px;
-  padding-inline: 10px;
+  padding: 0;
   border: 1px solid var(--line);
   border-radius: 8px;
+  background: color-mix(in srgb, var(--panel) 84%, transparent);
   color: var(--muted);
+}
+.sound-switch[data-slot]:hover {
+  border-color: color-mix(in srgb, var(--a) 45%, var(--line));
+  color: var(--ink);
 }
 .sound-switch[data-slot][aria-pressed="true"] {
   color: var(--a);
   border-color: color-mix(in srgb, var(--a), transparent 44%);
-  background: color-mix(in srgb, var(--a) 9%, var(--panel));
+  background: color-mix(in srgb, var(--a) 11%, var(--panel));
 }
 .sound-switch svg {
-  width: 20px;
-  height: 20px;
+  width: 19px;
+  height: 19px;
 }
 .sound-label {
-  font-size: 12px;
+  display: none;
 }
-.talk-label-short { display: none; }
-@media(max-width: 1050px) {
-  .sound-switch[data-slot] { width: 44px; padding: 0; }
-  .sound-label { display: none; }
+.talk-label-short {
+  display: none;
 }
-@media(max-width: 410px) {
-  .header-controls { gap: 3px; }
-  .bar .mark { width: 44px; flex-shrink: 0; }
-  .bar .talk[data-slot] { padding-inline: 7px; gap: 4px; }
-  .talk-label-full { display: none; }
-  .talk-label-short { display: inline; }
+@media (max-width: 420px) {
+  .header-controls {
+    gap: 5px;
+  }
+  .bar .mark {
+    width: 44px;
+    flex-shrink: 0;
+  }
+  .bar .talk[data-slot] {
+    padding-inline: 10px;
+    gap: 5px;
+  }
+  .talk-label-full {
+    display: none;
+  }
+  .talk-label-short {
+    display: inline;
+  }
 }
 @media print {
-  .sound-switch { display: none !important; }
+  .sound-switch {
+    display: none !important;
+  }
 }

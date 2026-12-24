@@ -15,7 +15,11 @@ export const games = [
     intro: "A competitive multiplayer arena with responsive action and distinctive visual design.",
     focus: "Multiplayer experience",
     notes:
-      "Developed a multiplayer arena experience with polished controls, readable action and expressive visual design.",
+      "Built a fast-reading physics arena where collision timing, knockback clarity, and quick rematch loops keep multiplayer rounds tense from start to finish.",
+    highlights: [
+      "Tuned impact feedback, arena sightlines, and pacing for readable multi-player clashes",
+      "Designed smooth match flow from lobby entry through round reset",
+    ],
     capabilities: ["Arena gameplay", "Real-time multiplayer", "Physics design"],
   },
   {
@@ -23,11 +27,14 @@ export const games = [
     title: "Diwatalyro",
     genre: "Puzzle RPG",
     multi: false,
-    intro:
-      "A puzzle role-playing adventure inspired by Filipino folklore.",
+    intro: "A puzzle role-playing adventure inspired by Filipino folklore.",
     focus: "Puzzle design",
     notes:
-      "Designed a distinctive puzzle adventure that combines strategy, characterful art and Filipino folklore.",
+      "Combined tactical puzzle combat with original art and lore inspired by Filipino folklore, balancing approachable early stages with deeper encounter synergies.",
+    highlights: [
+      "Crafted escalating encounter rules that reward deliberate combo planning",
+      "Unified character art, board telegraphing, and combat pacing for desktop and mobile play",
+    ],
     capabilities: ["Puzzle design", "Combat mechanics", "Browser gaming"],
   },
   {
@@ -35,10 +42,14 @@ export const games = [
     title: "Bobzelo",
     genre: "Bumper arena",
     multi: true,
-    intro: "A fast-paced competitive multiplayer game.",
+    intro: "A fast-paced competitive bumper arena built around punchy knockouts and playful momentum.",
     focus: "Competitive gameplay",
     notes:
-      "Developed an approachable competitive arena focused on responsive gameplay and clear player feedback.",
+      "Developed an approachable bumper arena where snappy acceleration, clear ring boundaries, and expressive reactions make every collision immediately legible.",
+    highlights: [
+      "Balanced momentum curves and ring-out recovery to reward positioning and timing",
+      "Streamlined match entry and hit feedback for quick competitive sessions",
+    ],
     capabilities: ["Multiplayer gameplay", "Competitive arenas", "Browser gaming"],
   },
   {
@@ -46,11 +57,14 @@ export const games = [
     title: "Echofront",
     genre: "3D adventure",
     multi: true,
-    intro:
-      "A stylized 3D multiplayer adventure set in a fantasy world.",
+    intro: "A stylized 3D multiplayer adventure set in a fantasy world.",
     focus: "World building",
     notes:
-      "Applied architectural design and 3D art skills to a fantasy adventure with an approachable player experience.",
+      "Translated architectural composition and spatial landmarks into an inviting 3D multiplayer world with readable navigation and expressive player avatars.",
+    highlights: [
+      "Shaped cohesive open spaces with clear visual landmarks for effortless orientation",
+      "Created modular avatar customization and shared social exploration",
+    ],
     capabilities: ["3D modeling", "World building", "Avatar customization"],
   },
   {
@@ -61,7 +75,11 @@ export const games = [
     intro: "An arcade action game designed for quick, replayable sessions.",
     focus: "Arcade progression",
     notes:
-      "Adapted an original arcade game for browser play, emphasizing responsive controls and replayability.",
+      "Adapted an original arcade shooter for instant browser play, tightening wave escalation, target feedback, and quick retry loops for replayable high-score runs.",
+    highlights: [
+      "Refined wave pacing and enemy silhouettes for fast threat prioritization",
+      "Tuned aiming responsiveness and progression milestones for bite-sized sessions",
+    ],
     capabilities: ["Arcade gameplay", "Progression design", "Browser gaming"],
   },
   {
@@ -72,7 +90,11 @@ export const games = [
     intro: "A strategic tower defense game set in a fantasy world.",
     focus: "Level design",
     notes:
-      "Designed varied levels for a strategic game that rewards thoughtful decisions and clear progression.",
+      "Designed modular tower-defense stages where choke points, upgrade paths, and clear enemy lanes encourage varied tactics rather than a single solved layout.",
+    highlights: [
+      "Authored multi-path maps with readable range telegraphing and wave cadence",
+      "Balanced economy pacing and difficulty curves across escalating stages",
+    ],
     capabilities: ["Level design", "Strategy gameplay", "Progression design"],
   },
 ]
@@ -145,57 +167,72 @@ export const cvPreviousHistory = [
 ] as const
 export const cvCredential = "https://www.credly.com/badges/31a5fc25-bd0c-461e-bd51-7b2b79f47ac6/linked_in_profile"
 
-export type Work = { title: string; group: string; image: string; full: string; href?: string }
-function project(id: number, title: string, group = "Games", href?: string): Work {
-  return { title, group, image: art("work-" + id), full: "images/project-" + id + ".png", href }
+export type WorkFit = "cover" | "top" | "matte"
+export type Work = {
+  title: string
+  group: string
+  image: string
+  full: string
+  href?: string
+  fit?: WorkFit
 }
-const renders = [
-  "Red truck study",
-  "Race car profile",
-  "Yellow car study",
-  "Box packaging",
-  "Bottle design",
-  "Letterform study",
-  "Playground structure",
-  "Park pavilion",
-  "Garden house",
-  "Residential floor plan",
-  "Timber pavilion",
-  "Brick courtyard house",
-  "Flat-roof residence",
-  "Dining hall",
-  "Hillside home",
-  "Surf study",
-  "Two-story villa",
-  "Porch house",
-  "Duplex facade",
-  "Townhouse row",
-  "Corner windows",
-  "Glass corner house",
-  "Storefront facade",
-  "Villa with balconies",
-  "Mixed-use frontage",
-  "Courtyard balcony",
-  "Garden annex",
-  "Arched pavilion",
-  "Fountain approach",
-  "Site plan",
-  "Pool deck",
-  "Outdoor stage",
-  "Aquarium interior",
-  "Aquarium tunnel",
-  "Fantasy airship",
-  "Armored character",
+function project(
+  id: number,
+  title: string,
+  group = "Games",
+  href?: string,
+  fit: WorkFit = "cover",
+): Work {
+  return { title, group, image: art("work-" + id), full: "images/project-" + id + ".png", href, fit }
+}
+// Curated order: full-bleed architectural & character renders lead, followed by wide-padded scenes and studio studies.
+const renders: [number, string, WorkFit][] = [
+  [33, "Aquarium interior", "cover"],
+  [12, "Brick courtyard house", "cover"],
+  [13, "Flat-roof residence", "cover"],
+  [36, "Armored character", "cover"],
+  [24, "Villa with balconies", "cover"],
+  [17, "Two-story villa", "cover"],
+  [8, "Park pavilion", "cover"],
+  [9, "Garden house", "cover"],
+  [29, "Fountain approach", "cover"],
+  [32, "Outdoor stage", "cover"],
+  [25, "Mixed-use frontage", "cover"],
+  [20, "Townhouse row", "cover"],
+  [28, "Arched pavilion", "cover"],
+  [21, "Corner windows", "cover"],
+  [16, "Surf study", "cover"],
+  [34, "Aquarium tunnel", "matte"],
+  [35, "Fantasy airship", "matte"],
+  [31, "Pool deck", "matte"],
+  [14, "Dining hall", "matte"],
+  [15, "Hillside home", "matte"],
+  [18, "Porch house", "matte"],
+  [19, "Duplex facade", "matte"],
+  [22, "Glass corner house", "matte"],
+  [23, "Storefront facade", "matte"],
+  [26, "Courtyard balcony", "matte"],
+  [27, "Garden annex", "matte"],
+  [11, "Timber pavilion", "matte"],
+  [10, "Residential floor plan", "matte"],
+  [30, "Site plan", "matte"],
+  [7, "Playground structure", "matte"],
+  [1, "Red truck study", "matte"],
+  [2, "Race car profile", "matte"],
+  [3, "Yellow car study", "matte"],
+  [4, "Box packaging", "matte"],
+  [5, "Bottle design", "matte"],
+  [6, "Letterform study", "matte"],
 ]
 export const work: Work[] = [
   project(13, "Algebraic Odyssey", "Games", "https://tumaogames.itch.io/algebraic-odyssey"),
-  project(8, "Breddas", "Web"),
+  project(8, "Breddas", "Web", undefined, "top"),
   project(9, "Tumaogames · early site", "Web", studio),
-  project(4, "Camsurverse"),
+  project(4, "Camsurverse", "Games", undefined, "top"),
   project(5, "PigOrcBusters · Android", "Games", studio + "/games/pig-orc-busters"),
   project(7, "Unligames"),
-  project(10, "Batang Pasaway"),
-  project(11, "Super Mama"),
+  project(10, "Batang Pasaway", "Games", undefined, "top"),
+  project(11, "Super Mama", "Games", undefined, "top"),
   project(12, "Saan Ka Pupunta"),
   project(
     6,
@@ -207,8 +244,8 @@ export const work: Work[] = [
   project(15, "Object puzzle"),
   project(16, "Match-three map"),
   project(17, "Word challenge"),
-  ...renders.map((title, i) => {
-    const image = "images/3d_model" + (i + 1) + ".jpg"
-    return { title, group: "3D", image, full: image }
+  ...renders.map(([id, title, fit]) => {
+    const image = "images/3d_model" + id + ".jpg"
+    return { title, group: "3D", image, full: image, fit }
   }),
 ]

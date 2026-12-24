@@ -74,11 +74,20 @@ export function render(page: Page, style: string, script: string) {
   const content = isPolicy
     ? renderToStaticMarkup(
         <div id="home">
-          <header className="wrap bar">
-            <a href="index.html" className="mark">
-              <img alt="Art Zolina III home" src="portfolio-assets/az.svg" />
-            </a>
-            <a href="play.html">Tumaogames ↗</a>
+          <header className="top">
+            <div className="wrap bar policy-bar">
+              <a href="index.html" className="mark">
+                <img alt="Art Zolina III home" src="portfolio-assets/az.svg" width="66" height="40" />
+              </a>
+              <div className="policy-nav">
+                <a className="link" href="index.html">
+                  ← Portfolio
+                </a>
+                <a className="link" href="play.html">
+                  Tumaogames ↗
+                </a>
+              </div>
+            </div>
           </header>
           <main className="policy wrap">
             <span className="mono">

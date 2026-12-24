@@ -15,6 +15,14 @@ import {
   ArrowRight,
   Phone,
   Printer,
+  Gamepad2,
+  Globe,
+  Box,
+  Clock,
+  Briefcase,
+  KeyRound,
+  Rocket,
+  Handshake,
 } from "lucide-react"
 import {
   Sheet,
@@ -41,34 +49,45 @@ const mainNav = [
   ["Work", "work"],
   ["Experience", "resume-section"],
   ["About", "about-section"],
+  ["Gallery", "single.html"],
 ]
 const businessNav = [
   ["Portfolio", "index.html"],
   ["Games", "#games"],
   ["Partnerships", "#business"],
+  ["Gallery", "single.html"],
 ]
 function Header({ page }: { page: Page }) {
-  const [active, setActive] = useState("home-section")
+  const [active, setActive] = useState(page === "play" ? "games" : "home-section")
   const pendingSection = useRef<string | null>(null)
   const home = page === "index"
   const biz = page === "play"
   useEffect(() => {
-    if (!home) return
-    const targets = mainNav.map(([, id]) => document.getElementById(id)!)
+    if (!home && !biz) return
+    const ids = home ? mainNav.filter(([, id]) => !id.endsWith(".html")).map(([, id]) => id) : ["games", "business"]
+    const targets = ids.map((id) => document.getElementById(id)).filter((el): el is HTMLElement => !!el)
     const update = () => {
       const current = targets
         .filter((t) => t.getBoundingClientRect().top <= window.innerHeight * 0.36)
         .at(-1)
-      setActive(current?.id || "home-section")
+      setActive(current?.id || (home ? "home-section" : ""))
     }
     update()
     window.addEventListener("scroll", update, { passive: true })
     return () => window.removeEventListener("scroll", update)
-  }, [home])
+  }, [home, biz])
   const nav = (mobile: boolean) => (
     <nav aria-label="Primary" className={mobile ? "drawer" : "desktop-nav"}>
       {(biz ? businessNav : mainNav).map(([label, id]) => {
-        const href = biz ? id : (home ? "" : "index.html") + "#" + id
+        const isPageLink = id.endsWith(".html")
+        const href = isPageLink ? id : biz ? id : (home ? "" : "index.html") + "#" + id
+        const targetId = id.startsWith("#") ? id.slice(1) : id
+        const current =
+          page === "single" && id === "single.html"
+            ? "page"
+            : (home || biz) && !isPageLink && active === targetId
+              ? "location"
+              : undefined
         const a = (
           <a
             key={id}
@@ -76,7 +95,7 @@ function Header({ page }: { page: Page }) {
             onClick={() => {
               if (mobile && href.startsWith("#")) pendingSection.current = href.slice(1)
             }}
-            aria-current={home && active === id ? "location" : undefined}
+            aria-current={current}
           >
             {label}
           </a>
@@ -169,39 +188,65 @@ function Experience() {
       <div className="section-heading">
         <h2>Experience</h2>
         <div className="actions">
-          <Button className="print-action" variant="ghost" onClick={() => window.print()}>
+          <Button className="print-action" variant="outline" size="sm" onClick={() => window.print()}>
             <Printer />
             Print profile
           </Button>
-          <a className="link" href={resume} download>
-            Download CV <Download />
-          </a>
+          <Button className="cv-action" variant="outline" size="sm" asChild>
+            <a href={resume} download>
+              <Download />
+              Download CV
+            </a>
+          </Button>
         </div>
       </div>
-      <Accordion type="single" collapsible defaultValue={history[0][2]}>
-        {history.map(([date, role, company, description]) => (
-          <AccordionItem value={company} key={company}>
-            <AccordionTrigger>
-              <span className="job-row">
-                <span>{date}</span>
-                <strong>{role}</strong>
-                <span>{company}</span>
-              </span>
-            </AccordionTrigger>
-            <AccordionContent>
-              <p>{description}</p>
-            </AccordionContent>
-          </AccordionItem>
-        ))}
+      <Accordion type="multiple" defaultValue={[history[0][2], history[1][2]]}>
+        {history.map(([date, role, company, description]) => {
+          const current = date === "Current" || date.includes("Present")
+          return (
+            <AccordionItem value={company} key={company}>
+              <AccordionTrigger>
+                <span className="job-row">
+                  <span className="job-date">
+                    {date}
+                    {current && <span className="active-pill">Active</span>}
+                  </span>
+                  <strong>{role}</strong>
+                  <span className="job-company">{company}</span>
+                </span>
+              </AccordionTrigger>
+              <AccordionContent>
+                <p>{description}</p>
+              </AccordionContent>
+            </AccordionItem>
+          )
+        })}
       </Accordion>
     </section>
   )
 }
 
 function About() {
+  const expertise = [
+    {
+      label: "Gameplay",
+      icon: Gamepad2,
+      skills: ["Game mechanics", "Simulation", "Browser gaming"],
+    },
+    {
+      label: "Web & multiplayer",
+      icon: Globe,
+      skills: ["Platform engineering", "Responsive interfaces", "Real-time experiences"],
+    },
+    {
+      label: "Design",
+      icon: Box,
+      skills: ["3D modeling", "Architectural visualization", "Visual design"],
+    },
+  ]
   return (
     <section id="about-section" className="wrap block-section grid12 bio">
-      <div className="profile">
+      <figure className="profile">
         <Assembly />
         <img
           src="portfolio-assets/art/art-zolina.jpg"
@@ -210,7 +255,11 @@ function About() {
           width="600"
           height="800"
         />
-      </div>
+        <figcaption className="profile-caption mono">
+          <span>Art Zolina III</span>
+          <span>B.S. Architecture</span>
+        </figcaption>
+      </figure>
       <div className="about-copy">
         <h2>About me</h2>
         <Location />
@@ -226,14 +275,21 @@ function About() {
         <div id="services-section">
           <h3 id="skills-section">Areas of expertise</h3>
           <dl>
-            {[
-              ["Gameplay", "Game mechanics, simulation, browser gaming"],
-              ["Web & multiplayer", "Platform engineering, responsive interfaces, real-time experiences"],
-              ["Design", "3D modeling, architectural visualization, visual design"],
-            ].map(([label, value]) => (
+            {expertise.map(({ label, icon: Icon, skills }) => (
               <div key={label}>
-                <dt>{label}</dt>
-                <dd>{value}</dd>
+                <dt>
+                  <Icon aria-hidden="true" />
+                  {label}
+                </dt>
+                <dd>
+                  <span className="skill-pills">
+                    {skills.map((skill) => (
+                      <span className="skill-pill" key={skill}>
+                        {skill}
+                      </span>
+                    ))}
+                  </span>
+                </dd>
               </div>
             ))}
           </dl>
@@ -261,44 +317,92 @@ function Contact() {
   }
   return (
     <section id="contact-section" className="contact">
-      <div className="wrap">
-        <span className="status mono">
-          <i />
-          Available for work
-        </span>
-        <h2>Let’s talk</h2>
-        <p>
-          Hiring for a game or web project? Send me the role, the team and what you’re building.
-        </p>
-        <a className="address" href={"mailto:" + email}>
-          {email}
-          <ArrowUpRight />
-        </a>
-        <div className="actions">
-          <Button className="cta" asChild>
-            <a href={mail("Game or web development opportunity")}>
-              <Mail />
-              Email me
-            </a>
-          </Button>
-          <Button className="cta" variant="outline" onClick={copyEmail} data-sound="confirm">
-            {copy === "Copied" ? <Check /> : <Copy />}
-            <span aria-live="polite">{copy === "Copied" ? copy : "Copy email"}</span>
-          </Button>
-        </div>
-        {copy && copy !== "Copied" && <span role="status">{copy}</span>}
-        <div className="socials">
-          <a className="link" href="tel:+639611580511">
-            <Phone />
-            +63 961 158 0511
+      <div className="wrap grid12 contact-grid">
+        <div className="contact-main">
+          <span className="status mono">
+            <i />
+            Available for work
+          </span>
+          <h2>Let’s talk</h2>
+          <p>
+            Hiring for a game or web project? Send me the role, the team and what you’re building.
+          </p>
+          <a className="address" href={"mailto:" + email}>
+            <Mail aria-hidden="true" />
+            {email}
           </a>
+          <div className="actions">
+            <Button className="cta" asChild>
+              <a href={mail("Game or web development opportunity")}>
+                <Mail />
+                Email me
+              </a>
+            </Button>
+            <Button className="cta" variant="outline" onClick={copyEmail} data-sound="confirm">
+              {copy === "Copied" ? <Check /> : <Copy />}
+              <span aria-live="polite">{copy === "Copied" ? copy : "Copy email"}</span>
+            </Button>
+          </div>
+          {copy && copy !== "Copied" && <span role="status">{copy}</span>}
         </div>
+        <aside className="contact-panel" aria-label="Availability and direct channels">
+          <span className="mono">Direct details</span>
+          <dl className="contact-details">
+            <div>
+              <dt>
+                <Clock aria-hidden="true" /> Location &amp; time
+              </dt>
+              <dd>Kalibo, Philippines · UTC+8</dd>
+            </div>
+            <div>
+              <dt>
+                <Briefcase aria-hidden="true" /> Open for
+              </dt>
+              <dd>Game development, web engineering, and studio partnerships</dd>
+            </div>
+            <div>
+              <dt>
+                <Phone aria-hidden="true" /> Phone
+              </dt>
+              <dd>
+                <a className="link" href="tel:+639611580511">
+                  +63 961 158 0511
+                </a>
+              </dd>
+            </div>
+          </dl>
+          <div className="contact-links">
+            <a className="link" href={resume} download>
+              Download CV <Download />
+            </a>
+            <a className="link" href="play.html#business">
+              Studio partnerships <ArrowRight />
+            </a>
+          </div>
+        </aside>
       </div>
     </section>
   )
 }
 
 function PlayPage() {
+  const tracks = [
+    {
+      topic: "Licensing",
+      icon: KeyRound,
+      summary: "Bring an existing Tumaogames title to your web portal, arcade network, or curated catalog.",
+    },
+    {
+      topic: "Publishing",
+      icon: Rocket,
+      summary: "Co-publish upcoming browser games and reach new player communities across regions.",
+    },
+    {
+      topic: "Partnerships",
+      icon: Handshake,
+      summary: "Sponsor a release, commission tailored game integrations, or collaborate on new experiences.",
+    },
+  ]
   return (
     <>
       <section className="wrap subpage studio">
@@ -323,18 +427,27 @@ function PlayPage() {
       </section>
       <Games />
       <section className="wrap block-section" id="business">
-        <h2>Partnerships</h2>
+        <div className="section-heading">
+          <h2>Partnerships</h2>
+        </div>
         <p className="lead">
           Interested in distributing a title, licensing a game or sponsoring a release? Include the
           game, your audience and your preferred platform in your email.
         </p>
-        <div className="actions">
-          {["Licensing", "Publishing", "Partnerships"].map((topic) => (
-            <Button key={topic} variant="outline" asChild className="cta">
-              <a href={mail("Tumaogames — " + topic)}>
-                {topic} <ArrowUpRight />
-              </a>
-            </Button>
+        <div className="grid12 partner-grid">
+          {tracks.map(({ topic, icon: Icon, summary }) => (
+            <article className="partner-card" key={topic}>
+              <span className="partner-icon" aria-hidden="true">
+                <Icon />
+              </span>
+              <h3>{topic}</h3>
+              <p>{summary}</p>
+              <Button variant="outline" asChild className="cta partner-cta">
+                <a href={mail("Tumaogames — " + topic)}>
+                  Discuss {topic.toLowerCase()} <ArrowUpRight />
+                </a>
+              </Button>
+            </article>
           ))}
         </div>
         <div className="aside">

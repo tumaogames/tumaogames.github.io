@@ -9,8 +9,8 @@
   position: relative;
 }
 .assembly {
-  --reach: clamp(38px, 5vw, 76px);
-  --thickness: 10px;
+  --reach: clamp(26px, 2.8vw, 44px);
+  --thickness: 5px;
   --edge: var(--a);
   --base: #293b44;
   position: absolute;
@@ -21,6 +21,7 @@
   display: block;
   isolation: isolate;
   z-index: 2;
+  border-radius: inherit;
 }
 .assembly i {
   --flip: 1;
@@ -69,8 +70,8 @@
       0 76% / 100% 2px no-repeat,
     linear-gradient(180deg, var(--base), #101b22 35%, #3c4d54 42%, #0d151e 65%, var(--base));
   clip-path: polygon(0 0, 100% 0, 88% 54%, 58% 54%, 49% 100%, 0 100%);
-  opacity: 0.54;
-  transform: scaleX(0.31);
+  opacity: 0;
+  transform: scaleX(0.25);
 }
 .assembly i:after {
   transform: rotate(90deg) scale(0.25, -1);
@@ -103,14 +104,17 @@
   position: absolute;
   top: 50%;
   left: 0;
-  width: 11px;
-  height: 50px;
+  width: 6px;
+  height: 36px;
   background:
-    linear-gradient(var(--edge), var(--edge)) 3px 50%/2px 52% no-repeat,
+    linear-gradient(var(--edge), var(--edge)) 2px 50%/2px 52% no-repeat,
     linear-gradient(90deg, #1c2e39, #0c161b 50%, #567079 82%, #0a141a);
   clip-path: polygon(0 0, 100% 20%, 100% 80%, 0 100%);
+  opacity: 0;
   transform: translate(-105%, -50%);
-  transition: transform 0.32s var(--slide);
+  transition:
+    transform 0.32s var(--slide),
+    opacity 0.2s;
 }
 .assembly:not(.small):after {
   left: auto;
@@ -151,10 +155,12 @@
     transition-delay: 0.06s;
   }
   &:not(.small):before {
+    opacity: 0.9;
     transform: translate(0, -50%);
     transition-delay: 0.12s;
   }
   &:not(.small):after {
+    opacity: 0.9;
     transform: translate(0, -50%) scaleX(-1);
     transition-delay: 0.12s;
   }
@@ -385,13 +391,11 @@
   }
   .console [data-slot="toggle-group-item"] span {
     transition:
-      scale 0.32s var(--hinge),
-      rotate 0.38s var(--hinge),
-      border-radius 0.32s;
+      scale 0.26s var(--hinge),
+      box-shadow 0.24s;
   }
-  .console [data-slot="toggle-group-item"]:is(:hover, :focus-visible, :active, [data-cycle]) span {
-    rotate: 135deg;
-    border-radius: 3px;
+  .console [data-slot="toggle-group-item"]:hover span {
+    scale: 1.22;
   }
   .console .motion-switch[data-slot]:before {
     pointer-events: none;
@@ -403,23 +407,8 @@
     position: relative;
     transition:
       color 0.2s,
-      background 0.28s,
-      border-radius 0.4s var(--hinge),
-      box-shadow 0.25s;
-  }
-  :is(.filter [data-slot="toggle-group-item"], [data-slot="tabs-trigger"]):before {
-    content: "";
-    position: absolute;
-    pointer-events: none;
-    inset: 0;
-    background:
-      linear-gradient(120deg, var(--a) 78%, transparent 79%) top left / 15px 3px no-repeat,
-      linear-gradient(-60deg, var(--a) 78%, transparent 79%) bottom right/15px 3px no-repeat;
-    transform: scale(0.06, 0.05) rotate(7deg);
-    opacity: 0;
-    transition:
-      transform 0.38s var(--hinge),
-      opacity 0.2s;
+      background 0.24s,
+      box-shadow 0.24s;
   }
   :is(.filter [data-slot="toggle-group-item"], [data-slot="tabs-trigger"]):is(
     :hover,
@@ -428,32 +417,19 @@
     [data-state="on"],
     [data-state="active"]
   ) {
-    border-radius: 1px 12px 1px 12px;
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--a) 28%, transparent);
-  }
-  :is(.filter [data-slot="toggle-group-item"], [data-slot="tabs-trigger"]):is(
-      :hover,
-      :focus-visible,
-      [data-cycle],
-      [data-state="on"],
-      [data-state="active"]
-    ):before {
-    opacity: 1;
-    transform: none;
+    border-radius: 6px;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--a) 34%, transparent);
   }
   :is(.chips [data-slot], .mode[data-slot]) {
     transition:
-      transform 0.42s var(--hinge),
-      border-color 0.36s,
-      border-radius 0.36s,
-      color 0.28s;
+      border-color 0.28s,
+      color 0.24s,
+      background 0.24s;
   }
   .tile:is(:hover, :focus-within, :active) .mode[data-slot],
   .chips [data-slot]:hover {
-    border-color: var(--a);
-    border-radius: 1px 11px 1px 11px;
-    transform: perspective(240px) rotateX(-12deg) translateY(2px);
-    color: var(--a);
+    border-color: color-mix(in srgb, var(--a) 62%, transparent);
+    color: var(--ink);
   }
   .piece-name .mono,
   .thumb svg,
@@ -511,7 +487,8 @@
     scale: 1.18;
   }
   [data-slot="accordion-trigger"][aria-expanded="true"] svg {
-    rotate: 360deg;
+    rotate: 180deg;
+    color: var(--a);
   }
   .bio dt,
   .bio dd {
