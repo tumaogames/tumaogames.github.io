@@ -46,7 +46,7 @@ async function create(options = {}) {
 // Public-facing portfolio copy describes contributions and outcomes, not the game stack.
 const productStack = /(?:\bC#(?!\w)|\b(?:Unity|WebGL|Phaser|HTML5|TypeScript|React|Next\.js|Supabase|Colyseus|Docker|Redis|PostgreSQL|Xsolla|Cloudflare|Hostinger)\b)/i
 async function checkProductLanguage(p) {
-  for (const selector of [".hero .summary", ".platform", ".about-copy", ".paper-summary", ".paper-current"]) {
+  for (const selector of [".hero .summary", ".platform", ".about-copy", ".paper-summary", ".paper-current", ".paper-games", ".game"]) {
     for (const element of await p.locator(selector).all())
       assert.doesNotMatch(await element.textContent(), productStack, "Product stack disclosed in " + selector)
   }
@@ -186,6 +186,7 @@ try {
       await p.locator(".game-link").nth(i).getAttribute("href"),
     )
     assert.doesNotMatch(await modal.textContent(), productStack, "Project notes disclose implementation tools")
+    assert.doesNotMatch(await modal.locator("[aria-label], [title]").evaluateAll(nodes => nodes.map(node => [node.getAttribute("aria-label"), node.getAttribute("title")].join(" ")).join(" ")), productStack, "Project notes disclose implementation tools in attributes")
     assert.equal(await modal.locator(".chips [data-slot=badge]").count(), 3)
     if (i === 0) await audit(p, "Project notes")
     await p.keyboard.press("Escape")

@@ -31,8 +31,8 @@ export function PrintProfile() {
         <div className="paper-summary">
           <h2>Profile</h2>
           <p>
-            I have 10+ years of experience in games and web development. My current work connects six
-            original browser games to a shared player platform and multiplayer experience.
+            I have 10+ years of experience in games and web development. My current work includes six
+            original browser games and player-facing web experiences.
           </p>
           <p>
             <b>Expertise</b> · Gameplay, platform engineering, multiplayer experiences, 3D modeling,

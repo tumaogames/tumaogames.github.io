@@ -216,8 +216,7 @@ function About() {
         <Location />
         <p>
           I studied architecture and drafting at Aklan State University. These days I use the same
-          skills to lay out game worlds, from the turn of a tower defense path to the walk from a
-          street to a doorway in Eldoria.
+          skills to create thoughtful game environments and visual experiences.
         </p>
         <p>
           I’ve led game development teams, taught game development and built storefront features. At Tumaogames

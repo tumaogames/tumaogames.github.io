@@ -12,10 +12,10 @@ export const games = [
     title: "Salpokar",
     genre: "Physics arena",
     multi: true,
-    intro: "Steer a hover-pod, collect energy orbs and bank shots off the arena walls.",
-    focus: "Networked physics",
+    intro: "A competitive multiplayer arena with responsive action and distinctive visual design.",
+    focus: "Multiplayer experience",
     notes:
-      "In a collision, both players need the same answer about where the orb went. I focused on consistent match behavior, responsive controls and expressive vehicle customization.",
+      "Developed a multiplayer arena experience with polished controls, readable action and expressive visual design.",
     capabilities: ["Arena gameplay", "Real-time multiplayer", "Physics design"],
   },
   {
@@ -24,10 +24,10 @@ export const games = [
     genre: "Puzzle RPG",
     multi: false,
     intro:
-      "Line up orbiting rings, forge Baybayin combinations and face guardians from Filipino folklore.",
+      "A puzzle role-playing adventure inspired by Filipino folklore.",
     focus: "Puzzle design",
     notes:
-      "I wanted the player to read a rotating puzzle in the middle of a fight. Three rings give each decision a position and a timing window. The right alignment turns a Baybayin combination into an attack.",
+      "Designed a distinctive puzzle adventure that combines strategy, characterful art and Filipino folklore.",
     capabilities: ["Puzzle design", "Combat mechanics", "Browser gaming"],
   },
   {
@@ -35,10 +35,10 @@ export const games = [
     title: "Bobzelo",
     genre: "Bumper arena",
     multi: true,
-    intro: "Bump rivals away from the gate and redirect energy Pips to score.",
-    focus: "Multiplayer game rules",
+    intro: "A fast-paced competitive multiplayer game.",
+    focus: "Competitive gameplay",
     notes:
-      "One collision can clear a path, knock a rival off course or push a Pip into a gate. I built the arena around that shared interaction so movement doubles as the scoring mechanic.",
+      "Developed an approachable competitive arena focused on responsive gameplay and clear player feedback.",
     capabilities: ["Multiplayer gameplay", "Competitive arenas", "Browser gaming"],
   },
   {
@@ -47,10 +47,10 @@ export const games = [
     genre: "3D adventure",
     multi: true,
     intro:
-      "Create a Keeper, explore Eldoria and recover lost seeds in a world that changes solidity.",
+      "A stylized 3D multiplayer adventure set in a fantasy world.",
     focus: "World building",
     notes:
-      "My architecture training comes into play in Eldoria. I laid out pedestrian routes and connected building entrances to sidewalks so a player can navigate the districts at street level. I also worked on the Keeper creation and avatar tools.",
+      "Applied architectural design and 3D art skills to a fantasy adventure with an approachable player experience.",
     capabilities: ["3D modeling", "World building", "Avatar customization"],
   },
   {
@@ -58,10 +58,10 @@ export const games = [
     title: "PigOrcBusters",
     genre: "Arcade shooter",
     multi: false,
-    intro: "Dodge waves of pig-orcs, pick up weapon upgrades and chase a higher score.",
+    intro: "An arcade action game designed for quick, replayable sessions.",
     focus: "Arcade progression",
     notes:
-      "I brought the shooter from Android to the browser. Weapon pickups change how players tackle each incoming wave, and the browser edition connects runs to a public leaderboard.",
+      "Adapted an original arcade game for browser play, emphasizing responsive controls and replayability.",
     capabilities: ["Arcade gameplay", "Progression design", "Browser gaming"],
   },
   {
@@ -69,10 +69,10 @@ export const games = [
     title: "Muogalyth",
     genre: "Tower defense",
     multi: false,
-    intro: "Evolve towers and hold the line against waves of enemies across nine fortress maps.",
+    intro: "A strategic tower defense game set in a fantasy world.",
     focus: "Level design",
     notes:
-      "A bend in the path can put the same enemy in range of a tower twice. I used the route layouts to change the value of each placement across nine battlefields, with three stars to earn on each map.",
+      "Designed varied levels for a strategic game that rewards thoughtful decisions and clear progression.",
     capabilities: ["Level design", "Strategy gameplay", "Progression design"],
   },
 ]
@@ -83,7 +83,7 @@ export const history = [
     "Current",
     "Independent Game & Web Developer",
     "Tumaogames",
-    "I develop six original browser games and the shared player platform connecting them. My work spans gameplay systems, real-time multiplayer experiences, 3D worlds and characters, responsive web interfaces, and player journeys.",
+    "I develop six original browser games and their player-facing platform. My work spans gameplay, multiplayer experiences, 3D design, responsive web interfaces, and player journeys.",
   ],
   [
     "Jan 2026 – Present",
