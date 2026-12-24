@@ -8,7 +8,7 @@ import flip from "@/confetti-flip.html?raw"
 const metadata: Record<Page, [string, string]> = {
   index: [
     "Art Zolina III — Game Developer & Web Engineer",
-    "Explore six Tumaogames browser games, Unity multiplayer development, web engineering and 3D work by Art Zolina III in the Philippines.",
+    "Explore six original Tumaogames browser games, multiplayer experiences, web engineering and 3D work by Art Zolina III in the Philippines.",
   ],
   single: [
     "Project gallery — Art Zolina III",
@@ -56,7 +56,7 @@ export function render(page: Page, style: string, script: string) {
             url: base,
             image: base + "portfolio-assets/art/art-zolina.jpg",
             sameAs: [studio, ...profiles.map((p) => p.url)],
-            knowsAbout: ["Unity", "WebGL", "Game development", "3D modeling", "Web development"],
+            knowsAbout: ["Game development", "Browser gaming", "Multiplayer experiences", "3D modeling", "Web development"],
           },
         }
       : page === "play"

@@ -216,17 +216,17 @@ function About() {
           street to a doorway in Eldoria.
         </p>
         <p>
-          I’ve led Unity teams, taught game development and built storefront features. At Tumaogames
+          I’ve led game development teams, taught game development and built storefront features. At Tumaogames
           I work on both sides of the Play button, from the account flow to what happens inside the
           arena.
         </p>
         <div id="services-section">
-          <h3 id="skills-section">What I work with</h3>
+          <h3 id="skills-section">Areas of expertise</h3>
           <dl>
             {[
-              ["Gameplay", "Unity, C#, WebGL, Phaser, HTML5"],
-              ["Web & multiplayer", "React, Next.js, TypeScript, Supabase, Colyseus"],
-              ["Design", "3D modeling, architectural visualization, Photoshop"],
+              ["Gameplay", "Game mechanics, simulation, browser gaming"],
+              ["Web & multiplayer", "Platform engineering, responsive interfaces, real-time experiences"],
+              ["Design", "3D modeling, architectural visualization, visual design"],
             ].map(([label, value]) => (
               <div key={label}>
                 <dt>{label}</dt>

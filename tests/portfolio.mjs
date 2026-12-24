@@ -42,7 +42,21 @@ async function create(options = {}) {
   )
   return page
 }
+// Public-facing portfolio copy describes contributions and outcomes, not the game stack.
+const productStack = /(?:\bC#(?!\w)|\b(?:Unity|WebGL|Phaser|HTML5|TypeScript|React|Next\.js|Supabase|Colyseus|Docker|Redis|PostgreSQL|Xsolla|Cloudflare|Hostinger)\b)/i
+async function checkProductLanguage(p) {
+  for (const selector of [".hero .summary", ".platform", ".about-copy", ".print-profile"]) {
+    for (const element of await p.locator(selector).all())
+      assert.doesNotMatch(await element.textContent(), productStack, "Product stack disclosed in " + selector)
+  }
+  const metadata = [
+    ...(await p.locator('meta[name="description"], meta[property="og:description"]').evaluateAll(nodes => nodes.map(node => node.content))),
+    ...(await p.locator('script[type="application/ld+json"]').allTextContents()),
+  ].join(" ")
+  assert.doesNotMatch(metadata, productStack, "Product stack disclosed in metadata")
+}
 async function checkContent(p) {
+  await checkProductLanguage(p)
   const accounts = await p
     .locator("footer .network")
     .evaluateAll((list) =>
@@ -170,6 +184,8 @@ try {
       await modal.locator("a").getAttribute("href"),
       await p.locator(".game-link").nth(i).getAttribute("href"),
     )
+    assert.doesNotMatch(await modal.textContent(), productStack, "Project notes disclose implementation tools")
+    assert.equal(await modal.locator(".chips [data-slot=badge]").count(), 3)
     if (i === 0) await audit(p, "Project notes")
     await p.keyboard.press("Escape")
     await modal.waitFor({ state: "hidden" })
@@ -253,6 +269,7 @@ try {
   await audit(mobile, "Mobile")
   const noJS = await create({ javaScriptEnabled: false })
   await noJS.goto(url)
+  await checkProductLanguage(noJS)
   assert.equal(await noJS.locator(".game-link").count(), 6)
   assert.ok(await noJS.locator(".hero a[download]").isVisible())
   assert.ok(await noJS.locator(".address").isVisible())

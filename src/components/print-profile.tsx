@@ -13,10 +13,10 @@ export function PrintProfile() {
       <h2>Profile</h2>
       <p>
         I have 10+ years of experience in games and web development. My current work connects six
-        Unity games to a browser platform with shared accounts and real-time multiplayer rooms.
+        original browser games to a shared account and multiplayer experience.
       </p>
       <p>
-        <b>Tools</b> · Unity, C#, WebGL, Phaser, TypeScript, React, Next.js, Supabase, Colyseus
+        <b>Expertise</b> · Gameplay, platform engineering, multiplayer experiences, 3D modeling
       </p>
       <h2>
         Selected games · <a href={studio + "/games"}>tumaogames.com/games</a>

@@ -82,9 +82,9 @@ function GameCard({ game }: { game: Game }) {
             <h3>{game.focus}</h3>
             <DialogDescription>{game.notes}</DialogDescription>
             <div className="chips">
-              {game.tools.map((tool) => (
-                <Badge variant="secondary" key={tool}>
-                  {tool}
+              {game.capabilities.map((capability) => (
+                <Badge variant="secondary" key={capability}>
+                  {capability}
                 </Badge>
               ))}
             </div>
@@ -237,12 +237,11 @@ export function WorkSection() {
           <span className="mono">Platform engineering</span>
           <h3>Tumaogames</h3>
           <p>
-            I built the browser platform behind these six games. Players use one account across the
-            catalog. The site handles sign-in and game discovery, while the multiplayer servers
-            manage rooms and player state.
+            I built the browser platform behind these six games. Players discover games, access their
+            accounts and enjoy multiplayer experiences through a unified destination.
           </p>
           <div className="chips">
-            {["Next.js", "TypeScript", "Supabase", "Colyseus", "WebGL"].map((t) => (
+            {["Browser gaming", "Platform engineering", "Multiplayer experiences", "Account experience", "Game discovery"].map((t) => (
               <Badge key={t} variant="secondary">
                 {t}
               </Badge>

@@ -15,8 +15,8 @@ export const games = [
     intro: "Steer a hover-pod, collect energy orbs and bank shots off the arena walls.",
     focus: "Networked physics",
     notes:
-      "In a collision, both players need the same answer about where the orb went. I put the physics simulation on the server and separated the rules of the match from vehicle cosmetics.",
-    tools: ["Unity", "C#", "Colyseus"],
+      "In a collision, both players need the same answer about where the orb went. I focused on consistent match behavior, responsive controls and expressive vehicle customization.",
+    capabilities: ["Arena gameplay", "Real-time multiplayer", "Physics design"],
   },
   {
     slug: "diwatalyro",
@@ -28,7 +28,7 @@ export const games = [
     focus: "Puzzle design",
     notes:
       "I wanted the player to read a rotating puzzle in the middle of a fight. Three rings give each decision a position and a timing window. The right alignment turns a Baybayin combination into an attack.",
-    tools: ["Unity", "C#", "WebGL"],
+    capabilities: ["Puzzle design", "Combat mechanics", "Browser gaming"],
   },
   {
     slug: "bobzelo",
@@ -39,7 +39,7 @@ export const games = [
     focus: "Multiplayer game rules",
     notes:
       "One collision can clear a path, knock a rival off course or push a Pip into a gate. I built the arena around that shared interaction so movement doubles as the scoring mechanic.",
-    tools: ["Unity", "WebGL", "Colyseus"],
+    capabilities: ["Multiplayer gameplay", "Competitive arenas", "Browser gaming"],
   },
   {
     slug: "echofront",
@@ -51,7 +51,7 @@ export const games = [
     focus: "World building",
     notes:
       "My architecture training comes into play in Eldoria. I laid out pedestrian routes and connected building entrances to sidewalks so a player can navigate the districts at street level. I also worked on the Keeper creation and avatar tools.",
-    tools: ["Unity", "C#", "3D modeling"],
+    capabilities: ["3D modeling", "World building", "Avatar customization"],
   },
   {
     slug: "pig-orc-busters",
@@ -62,7 +62,7 @@ export const games = [
     focus: "Arcade progression",
     notes:
       "I brought the shooter from Android to the browser. Weapon pickups change how players tackle each incoming wave, and the browser edition connects runs to a public leaderboard.",
-    tools: ["Unity", "C#", "WebGL"],
+    capabilities: ["Arcade gameplay", "Progression design", "Browser gaming"],
   },
   {
     slug: "muogalyth",
@@ -73,7 +73,7 @@ export const games = [
     focus: "Level design",
     notes:
       "A bend in the path can put the same enemy in range of a tower twice. I used the route layouts to change the value of each placement across nine battlefields, with three stars to earn on each map.",
-    tools: ["Unity", "C#", "WebGL"],
+    capabilities: ["Level design", "Strategy gameplay", "Progression design"],
   },
 ]
 export type Game = (typeof games)[number]
@@ -83,7 +83,7 @@ export const history = [
     "Current",
     "Independent Game & Web Developer",
     "Tumaogames",
-    "I develop six browser games and run the platform that connects them. My work covers Unity clients, multiplayer rooms, player accounts and the web catalog.",
+    "I develop six browser games and run the platform that connects them. My work covers gameplay, real-time multiplayer experiences, account journeys and game discovery.",
   ],
   [
     "Apr – Oct 2025",

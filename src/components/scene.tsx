@@ -235,7 +235,7 @@ export function Hero() {
             Game Developer <em>&amp;</em> Web Engineer
           </p>
           <p className="summary">
-            I build Unity games and the web platform behind Tumaogames. Based in the Philippines
+            I build original games and the web platform behind Tumaogames. Based in the Philippines
             with 10+ years in game and web development.
           </p>
           <div className="actions">
