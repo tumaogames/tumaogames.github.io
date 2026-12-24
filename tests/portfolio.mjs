@@ -1,4 +1,5 @@
 import { checkMotion } from "./motion.mjs"
+import { checkSound } from "./sound.mjs"
 import assert from "node:assert/strict"
 import { chromium } from "playwright"
 import { AxeBuilder } from "@axe-core/playwright"
@@ -284,6 +285,7 @@ try {
   assert.equal(await noJS.locator('a[href^="images/"]').count(), 50)
   console.log("Mobile navigation, gallery, image loading and static HTML checks passed")
   await checkMotion(create, url)
+  await checkSound(create, url)
   assert.deepEqual(faults, [])
 } finally {
   await browser.close()

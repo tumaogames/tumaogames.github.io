@@ -31,6 +31,10 @@ Preview binds only to the loopback address. It defaults to port 4173 and accepts
 - `src/confetti-flip.html` and `src/pigorcbusters.html` contain the offline privacy policy text. Keep both published URLs stable.
 - `tools/render.tsx` defines the metadata and static HTML. The print action and downloadable CV share one two-page profile with six direct game links and confirmed employment history. Rebuild the downloadable CV from the current locally generated site with `node tools/generate-cv.mjs <candidate.pdf>`; inspect the candidate before replacing the download.
 
+The hero fluid field uses a bounded CPU staggered-grid solver with semi-Lagrangian advection, pressure projection and dye dissipation. It shares the hero frame loop, remains behind the illustration, and stops updating when idle or offscreen. The analytic spring utility drives bounded pointer parallax, card tilt and decorative button motion. Existing motion controls disable animation; the fluid is a visual approximation, not a scientific CFD simulation.
+
+Optional UI sound uses five original CC0 Kenney recordings stored locally. See portfolio-assets/sfx/SOURCE.md and LICENSE.txt. Sound is off by default and independent of motion; explicit preference is remembered, but a fresh document never plays on load or hover before a trusted activation.
+
 ## Build and verification
 
 `npm run build` checks TypeScript, bundles the local client with Vite and Tailwind, and pre-renders five pages. Keep `index.html`, `play.html`, `single.html`, both privacy pages and `portfolio-assets/dist/` together with their sources. The two build commands only regenerate the site and test it locally. They do not publish changes.

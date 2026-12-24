@@ -3,18 +3,27 @@ import assert from "node:assert/strict"
 // Count rendered frames and shapes from the real canvases without reading screen pixels.
 async function observe(page) {
   await page.addInitScript(() => {
-    const counters = (window.framesDrawn = { sky: 0, trail: 0, arcs: 0, lines: 0, glows: 0 })
+    const counters = (window.framesDrawn = { sky: 0, trail: 0, arcs: 0, lines: 0, glows: 0, fluid: 0, fluidChanges: 0, fluidSignature: 0 })
     const prototype = CanvasRenderingContext2D.prototype
     for (const [key, count] of [
       ["clearRect", "trail"],
       ["arc", "arcs"],
       ["lineTo", "lines"],
       ["drawImage", "glows"],
+      ["putImageData", "fluid"],
     ]) {
       const original = prototype[key]
       prototype[key] = function (...args) {
         if (this.canvas.classList.contains("pointer-fx")) counters[count]++
-        else if (key === "clearRect" && this.canvas.closest(".scenery")) counters.sky++
+        else if (key === "clearRect" && this.canvas.classList.contains("scene-stars")) counters.sky++
+        else if (key === "putImageData" && this.canvas.classList.contains("fluid-field")) {
+          counters.fluid++
+          const data=args[0].data
+          let signature=0
+          for(let i=3;i<data.length;i+=4) signature+=data[i]*(i%997)
+          if(signature!==counters.fluidSignature)counters.fluidChanges++
+          counters.fluidSignature=signature
+        }
         return original.apply(this, args)
       }
     }
@@ -30,15 +39,19 @@ async function checkFaceClear(page) {
   const image = page.locator(".hero .pilot")
   assert.equal(await image.evaluate(el => getComputedStyle(el).filter), "none")
   assert.equal(await page.locator(".hero .scene-orbit").count(), 1)
+  assert.ok(await page.locator(".fluid-field").evaluate(el =>
+    getComputedStyle(el).pointerEvents==="none" && el.nextElementSibling.classList.contains("pilot")
+  ))
 }
 
 export async function checkMotion(create, url) {
   const p = await create({ viewport: { width: 1366, height: 800 }, reducedMotion: "no-preference" })
   await observe(p)
   await p.goto(url)
-  await p.waitForFunction(() => window.framesDrawn.sky > 2)
+  await p.waitForFunction(() => window.framesDrawn.sky > 2 && window.framesDrawn.fluid > 2 && window.framesDrawn.fluidChanges > 1)
   const screen = p.locator(".pointer-fx")
   assert.equal(await screen.evaluate((c) => getComputedStyle(c).pointerEvents), "none")
+  const beforeFluid=await p.evaluate(()=>window.framesDrawn.fluidChanges)
   await p.mouse.move(825, 460)
   await p.mouse.move(1090, 326, { steps: 10 })
   await p.waitForFunction(() => window.framesDrawn.lines > 5 && window.framesDrawn.glows > 3)
@@ -47,6 +60,7 @@ export async function checkMotion(create, url) {
   )
   await checkFaceClear(p)
   await p.mouse.click(1090, 326)
+  await p.waitForFunction(before=>window.framesDrawn.fluidChanges>before+2,beforeFluid)
   await p.waitForFunction(() => window.framesDrawn.arcs > 15)
   await checkFaceClear(p)
   await p.mouse.move(90, 118)
@@ -58,6 +72,7 @@ export async function checkMotion(create, url) {
   await p.waitForFunction(
     () => parseFloat(document.querySelector(".hero .cta").style.getPropertyValue("--mx")) < -1,
   )
+  assert.equal(await p.locator(".hero .cta").first().evaluate(el=>getComputedStyle(el).translate),"none")
   for (const theme of ["Amber", "Ice", "Violet"]) {
     await p.getByLabel(theme + " theme").click()
     await p.waitForSelector('html[data-spectrum="' + theme + '"]')
@@ -86,6 +101,7 @@ export async function checkMotion(create, url) {
   )
   await p.mouse.move(18, 430)
   await p.waitForFunction(() => !document.querySelector(".game").hasAttribute("data-hover"))
+  await p.waitForFunction(() => !document.querySelector(".game").hasAttribute("data-spring"))
   await p.waitForTimeout(1200)
   const idle = await p.evaluate(() => window.framesDrawn)
   await p.waitForTimeout(235)
@@ -130,7 +146,10 @@ export async function checkMotion(create, url) {
   await observe(phone)
   await phone.goto(url)
   await phone.waitForSelector("html[data-paused=false]")
+  await phone.waitForFunction(()=>window.framesDrawn.fluid>1)
+  const touchFluid=await phone.evaluate(()=>window.framesDrawn.fluidChanges)
   await phone.touchscreen.tap(240, 160)
+  await phone.waitForFunction(before=>window.framesDrawn.fluidChanges>before,touchFluid)
   await phone.waitForFunction(() => window.framesDrawn.arcs >= 6)
   await checkFaceClear(phone)
   const consoleButtons = phone.locator(".hero .console button")
@@ -146,6 +165,17 @@ export async function checkMotion(create, url) {
   )
   assert.equal(await phone.locator("[data-hover]").count(), 0)
   await phone.close()
+  const still=await create({viewport:{width:390,height:800},reducedMotion:"reduce"})
+  await observe(still)
+  await still.goto(url)
+  await still.waitForSelector("html[data-paused=true]")
+  await still.waitForTimeout(200)
+  const staticDraws=await still.evaluate(()=>window.framesDrawn.fluid)
+  await still.mouse.move(220,160)
+  await still.waitForTimeout(500)
+  assert.equal(await still.evaluate(()=>window.framesDrawn.fluid),staticDraws,"Reduced motion must not animate the field")
+  assert.equal(await still.locator("[data-spring]").count(),0)
+  await still.close()
   console.log(
     "Clear hero face across themes, mouse trail, burst, hover easing, card tilt, idle suspension, focus, motion settings and touch checks passed",
   )

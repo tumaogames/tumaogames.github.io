@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/button"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { MotionSwitch, spectra, useMotion } from "@/components/motion"
 import { art, resume } from "@/data"
+import { FluidField, fluidGrid } from "@/lib/fluid"
+import { spring, advanceSpring } from "@/lib/spring"
 
 // Stable depth layers keep the idle sky composed when motion is paused.
 function stars() {
@@ -19,10 +21,59 @@ function stars() {
 function useScene(ref: RefObject<HTMLElement | null>, paused: boolean, color: string) {
   useEffect(() => {
     const scene = ref.current
-    const canvas = scene?.querySelector("canvas")
+    const canvas = scene?.querySelector<HTMLCanvasElement>(".scene-stars")
     const ctx = canvas?.getContext("2d")
     if (!ctx || !canvas || !scene) return
     const sky = stars()
+    const fluidCanvas = scene.querySelector<HTMLCanvasElement>(".fluid-field")
+    const fluidCtx = fluidCanvas?.getContext("2d")
+    const tint = [1, 3, 5].map(i => Number.parseInt(color.slice(i, i+2),16))
+    const sx = spring(), sy = spring()
+    let fluid: FluidField | undefined, pixels: ImageData | undefined
+    let fluidLast = 0, fluidUntil = 0
+    let pending: {x:number;y:number;fx:number;fy:number;amount:number;spin:number} | undefined
+    let previousPointer: {x:number;y:number} | undefined
+    const limit=(v:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,v))
+    function paintFluid() {
+      if(!fluid || !pixels || !fluidCtx) return
+      const {w,h,dye}=fluid, data=pixels.data
+      for(let j=0;j<h;j++) for(let i=0;i<w;i++) {
+        const k=j*w+i, n=k*4, d=dye[k]
+        const edge=Math.abs(dye[j*w+Math.min(w-1,i+1)]-dye[j*w+Math.max(0,i-1)])
+          +Math.abs(dye[Math.min(h-1,j+1)*w+i]-dye[Math.max(0,j-1)*w+i])
+        const glow=limit(edge*.7,0,.55)
+        data[n]=tint[0]*.65+145*glow
+        data[n+1]=tint[1]*.92+55*glow
+        data[n+2]=tint[2]*.98+45*glow
+        data[n+3]=limit((d*.88+edge*.72)*195,0,220)
+      }
+      fluidCtx.putImageData(pixels,0,0)
+    }
+    function resizeFluid() {
+      if(!fluidCanvas || !fluidCtx) return
+      const [fw,fh]=fluidGrid(w,h)
+      if(fluid?.w===fw && fluid.h===fh) return
+      fluidCanvas.width=fw;fluidCanvas.height=fh
+      pixels=fluidCtx.createImageData(fw,fh)
+      fluid=new FluidField(fw,fh)
+      fluid.impulse(.49,.24,4,5,.72,8)
+      fluid.impulse(.52,.57,-3,5,1.0,8)
+      fluid.impulse(.49,.78,5,-2,.88,-6)
+      fluid.impulse(.59,.74,5,-5,1.0,-7)
+      fluid.impulse(.78,.35,-3,5,.8,8)
+      fluid.impulse(.87,.65,-5,-4,.65,-6)
+      fluidUntil=performance.now()+3000
+      fluidLast=0
+      pending=undefined
+      paintFluid()
+    }
+    function pulse(nx:number,ny:number,fx:number,fy:number,amount:number,spin:number) {
+      if(!fluid || paused || !visible) return
+      pending={x:limit(nx,0,1),y:limit(ny,0,1),
+        fx:limit(fx+(pending?.fx??0),-12,12),fy:limit(fy+(pending?.fy??0),-12,12),
+        amount:limit(amount+(pending?.amount??0),0,.85),spin}
+      fluidUntil=performance.now()+3900
+    }
     let w = 1,
       h = 1,
       frame = 0,
@@ -49,16 +100,26 @@ function useScene(ref: RefObject<HTMLElement | null>, paused: boolean, color: st
       last = now
       time += dt
       // Time-based easing gives a consistent response at 60 Hz and 120 Hz.
-      const ease = 1 - Math.exp(-dt * 9)
-      x += (goalX - x) * ease
-      y += (goalY - y) * ease
+      sx.target=goalX;sy.target=goalY
+      advanceSpring(sx,dt,17);advanceSpring(sy,dt,17)
+      x=sx.value;y=sy.value
+      // Reuse the hero frame loop. The fluid sim is bounded to 30 Hz and stops after settling.
+      if(!paused && visible && fluid && now<fluidUntil && now-fluidLast>=31) {
+        if(pending) {
+          fluid.impulse(pending.x,pending.y,pending.fx,pending.fy,pending.amount,pending.spin)
+          pending=undefined
+        }
+        fluid.step(1/30)
+        paintFluid()
+        fluidLast=now
+      }
       scene.style.setProperty("--dx", (x * 14).toFixed(2) + "px")
       scene.style.setProperty("--dy", (y * 9).toFixed(2) + "px")
       const boost =
         elapsed < 900 ? Math.sin((Math.PI * elapsed) / 900) * (1 - elapsed / 900) ** 2 : 0
       const mx = (goalX + 1) * w * 0.5,
         my = (goalY + 1) * h * 0.5
-      const count = Math.min(sky.length, Math.ceil((w * h) / 4150) + 34)
+      const count = Math.min(sky.length, Math.ceil((w * h) / 5000) + 28)
       ctx.clearRect(0, 0, w, h)
       ctx.fillStyle = ctx.strokeStyle = color
       ctx.lineWidth = 1
@@ -116,8 +177,9 @@ function useScene(ref: RefObject<HTMLElement | null>, paused: boolean, color: st
       if (visible && !document.hidden) draw(performance.now())
     }
     const resize = new ResizeObserver(() => {
-      w = scene.clientWidth
-      h = scene.clientHeight
+      w = Math.max(1,scene.clientWidth)
+      h = Math.max(1,scene.clientHeight)
+      resizeFluid()
       const ratio = Math.min(1.5, devicePixelRatio, Math.sqrt(2400000 / (w * h)))
       canvas.width = w * ratio
       canvas.height = h * ratio
@@ -138,6 +200,8 @@ function useScene(ref: RefObject<HTMLElement | null>, paused: boolean, color: st
     function reset() {
       goalX = goalY = 0
       near = false
+      previousPointer=undefined
+      pending=undefined
     }
     function aim(e: PointerEvent) {
       if (!scene || !e.isPrimary || e.pointerType === "touch") return
@@ -145,13 +209,24 @@ function useScene(ref: RefObject<HTMLElement | null>, paused: boolean, color: st
       near = true
       goalX = (2 * (e.clientX - box.left)) / w - 1
       goalY = (2 * (e.clientY - box.top)) / h - 1
+      if ((e.target as Element).closest("button,a,input,select,textarea,[role=button],[role=tab]")) {
+        previousPointer=undefined;pending=undefined
+        return
+      }
+      const nx=(e.clientX-box.left)/w,ny=(e.clientY-box.top)/h
+      if(fluid && previousPointer) {
+        const fx=(nx-previousPointer.x)*fluid.w*2.5,fy=(ny-previousPointer.y)*fluid.h*2.5
+        if(Math.abs(fx)+Math.abs(fy)>.05) pulse(nx,ny,fx,fy,.42,6)
+      }
+      previousPointer={x:nx,y:ny}
     }
     function launch(e: MouseEvent) {
-      if (!scene || (e.target as Element).closest("button,a")) return
+      if (!scene || (e.target as Element).closest("button,a,input,select,textarea,[role=button],[role=tab]")) return
       const box = scene.getBoundingClientRect()
       originX = e.clientX - box.left
       originY = e.clientY - box.top
       boostAt = performance.now()
+      pulse(originX/w,originY/h,0,-3,.85,7)
     }
     observer.observe(scene)
     resize.observe(scene)
@@ -170,6 +245,9 @@ function useScene(ref: RefObject<HTMLElement | null>, paused: boolean, color: st
       observer.disconnect()
       resize.disconnect()
       cancelAnimationFrame(frame)
+      fluidCtx?.clearRect(0,0,fluidCanvas?.width??0,fluidCanvas?.height??0)
+      scene.style.removeProperty("--dx")
+      scene.style.removeProperty("--dy")
     }
   }, [ref, paused, color])
 }
@@ -203,6 +281,7 @@ export function Hero() {
       aria-labelledby="identity"
     >
       <div aria-hidden="true" className="scenery">
+        <canvas className="fluid-field" width="1" height="1" />
         <div className="pilot">
           <img src={art("pilot")} alt="" width="1536" height="1024" fetchPriority="high" />
           <SceneOrbit />
@@ -213,7 +292,7 @@ export function Hero() {
           <span />
           <span />
         </div>
-        <canvas />
+        <canvas className="scene-stars" width="1" height="1" />
       </div>
       <div className="wrap hero-grid">
         <div className="intro">

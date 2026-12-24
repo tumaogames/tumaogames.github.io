@@ -35,6 +35,21 @@ html:not([data-paused="false"]) .pointer-fx {
     font-size: 12px;
   }
 }
+/* Low-resolution fluid pixels are smoothly scaled behind the illustration and kept
+   deliberately faint under the introduction. This canvas never handles input. */
+.scenery .fluid-field {
+  pointer-events: none;
+  user-select: none;
+  opacity: .86;
+  mask-image: linear-gradient(90deg, transparent 14%, #0001 29%, #0006 40%, #000d 52%, #000 76%);
+  mix-blend-mode: screen;
+}
+@media (max-width: 780px) {
+  .scenery .fluid-field {
+    opacity: .68;
+    mask-image: linear-gradient(0deg, transparent 20%, #0003 55%, #000);
+  }
+}
 /* A wide, decorative orbit follows the composition without crossing the pilot's face. */
 .scene-orbit {
   position: absolute;
@@ -106,9 +121,9 @@ html[data-paused="false"] :is(.tile, .piece, .platform) {
     border-color 0.32s,
     box-shadow 0.35s;
 }
-html[data-paused="false"] :is(.tile, .piece, .platform)[data-hover] {
-  transform: perspective(1050px) translateY(-5px) rotateX(var(--pitch)) rotateY(var(--yaw));
-  transition-duration: 0.23s, 0.32s, 0.35s;
+html[data-paused="false"] :is(.tile, .piece, .platform)[data-spring] {
+  transform: perspective(1050px) translateY(var(--lift, 0px)) rotateX(var(--pitch, 0deg)) rotateY(var(--yaw, 0deg));
+  transition: border-color 0.32s, box-shadow 0.35s;
 }
 html[data-paused="false"] :is(.tile, .platform)[data-hover] {
   box-shadow:
@@ -116,22 +131,24 @@ html[data-paused="false"] :is(.tile, .platform)[data-hover] {
     0 0 28px color-mix(in srgb, var(--a) 12%, transparent);
   border-color: color-mix(in srgb, var(--a) 65%, var(--line));
 }
-html[data-paused="false"] .platform[data-hover] {
-  transform: perspective(1700px) rotateX(var(--pitch)) rotateY(var(--yaw));
+html[data-paused="false"] .platform[data-spring] {
+  transform: perspective(1700px) rotateX(var(--pitch, 0deg)) rotateY(var(--yaw, 0deg));
 }
 html[data-paused="false"] :is(.tile, .piece)[data-hover]:active {
   transform: scale(0.98);
   transition-duration: 0.1s;
 }
 html[data-paused="false"] :is(.mark, .cta, .talk, .link, .desktop-nav a, .network) {
-  translate: var(--mx, 0px) var(--my, 0px);
   transition:
-    translate 0.35s cubic-bezier(0.22, 0.92, 0.29, 1.32),
     color 0.25s,
     transform 0.22s,
     background 0.22s,
     box-shadow 0.22s,
     border-color 0.22s;
+}
+html[data-paused="false"] :is(.mark, .cta, .talk, .link, .network)[data-spring] :is(svg,img),
+html[data-paused="false"] .desktop-nav a[data-spring]::before {
+  translate: var(--mx, 0px) var(--my, 0px);
 }
 html[data-paused="false"] :is(.cta, .talk) {
   position: relative;

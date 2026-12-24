@@ -6,7 +6,7 @@
   "scripts": {
     "build": "tsc --noEmit && node tools/build.mjs",
     "preview": "node tools/preview.mjs",
-    "test": "node tests/portfolio.mjs"
+    "test": "node --experimental-strip-types tests/physics.mjs && node tests/portfolio.mjs"
   },
   "engines": {
     "node": ">=22.12.0"

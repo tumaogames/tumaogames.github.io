@@ -120,7 +120,7 @@ export function render(page: Page, style: string, script: string) {
             <noscript>
               <style>
                 {
-                  ".motion-switch,.menu,.print-action,.console,.filter,.card-foot button,.contact button,.gallery,[data-slot=tabs],[data-slot=accordion-trigger] svg{display:none!important}.top{position:static}.desktop-nav{display:flex;flex-wrap:wrap;order:3;gap:12px;justify-content:center;width:100%;padding-left:0}.bar{flex-wrap:wrap;padding-top:10px}.desktop-nav a{font-size:13px}[data-slot=accordion-trigger]{pointer-events:none}"
+                  ".motion-switch,.sound-switch,.menu,.print-action,.console,.filter,.card-foot button,.contact button,.gallery,[data-slot=tabs],[data-slot=accordion-trigger] svg{display:none!important}.top{position:static}.desktop-nav{display:flex;flex-wrap:wrap;order:3;gap:12px;justify-content:center;width:100%;padding-left:0}.bar{flex-wrap:wrap;padding-top:10px}.desktop-nav a{font-size:13px}[data-slot=accordion-trigger]{pointer-events:none}"
                 }
               </style>
             </noscript>

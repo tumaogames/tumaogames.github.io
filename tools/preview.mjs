@@ -13,6 +13,7 @@ const mime = {
   html: "text/html",
   jpg: "image/jpeg",
   png: "image/png",
+  ogg: "audio/ogg",
 }
 export async function serve(root, port = 0) {
   const server = createServer(async (req, res) => {
@@ -21,7 +22,7 @@ export async function serve(root, port = 0) {
         decodeURIComponent(new URL(req.url, "http://localhost").pathname).slice(1) || "index.html"
       const ext = file.split(".").pop()
       if (
-        !/^(?:(?:index|play|single|confetti-flip-privacy|pigorcbusters-privacy)\.html|tumaogames\.jpg|Art S\. Zolina III-Resume\.pdf|(?:images|portfolio-assets(?:\/dist|\/art)?)\/[a-zA-Z0-9_-]+\.[a-z0-9]+)$/.test(
+        !/^(?:(?:index|play|single|confetti-flip-privacy|pigorcbusters-privacy)\.html|tumaogames\.jpg|Art S\. Zolina III-Resume\.pdf|(?:images|portfolio-assets(?:\/dist|\/art|\/sfx)?)\/[a-zA-Z0-9_-]+\.[a-z0-9]+)$/.test(
           file,
         ) ||
         !Object.hasOwn(mime, ext)

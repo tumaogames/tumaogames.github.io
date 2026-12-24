@@ -1,6 +1,7 @@
 import { SocialLinks } from "@/components/social-links"
 import { Assembly } from "@/components/ui/assembly"
 import { MotionProvider, MotionSwitch } from "@/components/motion"
+import { SoundProvider, SoundSwitch, useSound } from "@/components/sound"
 import { PrintProfile } from "@/components/print-profile"
 import { useState, useEffect, useRef } from "react"
 import {
@@ -106,17 +107,20 @@ function Header({ page }: { page: Page }) {
           <img width="66" height="40" src="portfolio-assets/az.svg" alt="" />
         </a>
         {nav(false)}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 header-controls">
           {!home && <MotionSwitch />}
+          <SoundSwitch />
           <Button asChild variant="outline" className="talk">
             <a
+              aria-label={biz ? "Partner with us" : "Let’s talk"}
               href={
                 biz
                   ? mail("Tumaogames partnership")
                   : (home ? "" : "index.html") + "#contact-section"
               }
             >
-              {biz ? "Partner with us" : "Let’s talk"}
+              <span className="talk-label-full" aria-hidden="true">{biz ? "Partner with us" : "Let’s talk"}</span>
+              <span className="talk-label-short" aria-hidden="true">{biz ? "Partner" : "Talk"}</span>
               <ArrowUpRight />
             </a>
           </Button>
@@ -240,6 +244,7 @@ function About() {
   )
 }
 function Contact() {
+  const {confirm}=useSound()
   const [copy, setCopy] = useState("")
   useEffect(() => {
     if (!copy) return
@@ -250,6 +255,7 @@ function Contact() {
     try {
       await navigator.clipboard.writeText(email)
       setCopy("Copied")
+      confirm()
     } catch {
       setCopy("Select the email above to copy it.")
     }
@@ -276,7 +282,7 @@ function Contact() {
               Email me
             </a>
           </Button>
-          <Button className="cta" variant="outline" onClick={copyEmail}>
+          <Button className="cta" variant="outline" onClick={copyEmail} data-sound="confirm">
             {copy === "Copied" ? <Check /> : <Copy />}
             <span aria-live="polite">{copy === "Copied" ? copy : "Copy email"}</span>
           </Button>
@@ -345,6 +351,7 @@ function PlayPage() {
 
 export function App({ page }: { page: Page }) {
   return (
+    <SoundProvider>
     <MotionProvider>
       <div id="home">
         <a href="#main" className="skip">
@@ -371,6 +378,7 @@ export function App({ page }: { page: Page }) {
         {page === "index" && <PrintProfile />}
       </div>
     </MotionProvider>
+    </SoundProvider>
   )
 }
 export function Footer() {
